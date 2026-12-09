@@ -15,11 +15,11 @@ const router = express.Router();
 router.use(auth(), role('admin', 'subadmin'));
 
 // ===== IMAGE UPLOAD (multipart/form-data, field: "file") =====
-// POST /api/v1/admin/uploads/:folder  →  { url: "http://host/uploads/folder/file.jpg" }
+// POST /api/v1/admin/uploads/:folder  →  { url: "/uploads/folder/file.jpg" } (same-origin, proxy-safe)
 router.post('/uploads/:folder', upload.single('file'), (req, res) => {
   if (!req.file) return fail(res, 'No file uploaded', 400);
   const folder = path.basename(String(req.params.folder));
-  const url = `${req.protocol}://${req.get('host')}/uploads/${folder}/${req.file.filename}`;
+  const url = `/uploads/${folder}/${req.file.filename}`;
   return ok(res, { url, folder, size: req.file.size }, 'Uploaded');
 });
 
