@@ -9,6 +9,9 @@ const { uploadDir } = require('./middleware/upload');
 
 const app = express();
 
+// Behind the Apache PHP relay (single trusted hop: our own host)
+app.set('trust proxy', true);
+
 // Security
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(
