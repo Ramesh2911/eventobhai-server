@@ -3,9 +3,17 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 
-const uploadDir = process.env.UPLOAD_DIR
-  ? path.resolve(process.env.UPLOAD_DIR)
-  : path.join(__dirname, '..', '..', 'uploads');
+let uploadDir = path.join(__dirname, '..', '..', 'uploads');
+if (process.env.UPLOAD_DIR) {
+  try {
+    const custom = path.resolve(process.env.UPLOAD_DIR);
+    if (!fs.existsSync(custom)) fs.mkdirSync(custom, { recursive: true });
+    fs.accessSync(custom, fs.constants.W_OK);
+    uploadDir = custom;
+  } catch (e) {
+    console.warn('[upload] UPLOAD_DIR not writable, using default dir:', e.message);
+  }
+}
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
